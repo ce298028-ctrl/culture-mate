@@ -1,0 +1,49 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand: #5b3fd6;
+  --color-brand-dark: #4a30bd;
+  --color-brand-soft: #f1eeff;
+  --color-ink: #1a1830;
+  --color-sub: #5d5a72;
+  --color-line: #e6e3ef;
+  --color-paper: #f7f6fb;
+  --color-warm: #c2501a;
+  --font-sans: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+}
+
+html,
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-tap-highlight-color: transparent;
+}
+
+@utility card {
+  @apply rounded-2xl border border-line bg-white;
+}
+@utility btn {
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 text-[15px] font-semibold transition active:scale-[0.98] disabled:opacity-50;
+}
+@utility btn-primary {
+  @apply btn bg-brand text-white hover:bg-brand-dark;
+}
+@utility btn-ghost {
+  @apply btn border border-line bg-white text-ink hover:bg-paper;
+}
+@utility chip {
+  @apply inline-flex min-h-9 items-center rounded-full border border-line bg-white px-3.5 text-sm text-ink transition;
+}
+@utility chip-on {
+  @apply border-brand bg-brand text-white;
+}
+@utility input {
+  @apply w-full rounded-xl border border-line bg-white px-3.5 py-3 text-[15px] outline-none focus:border-brand;
+}
+@utility label {
+  @apply mb-2 block text-sm font-semibold text-ink;
+}
+@utility section-title {
+  @apply text-lg font-bold text-ink;
+}
