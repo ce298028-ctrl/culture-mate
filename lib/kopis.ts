@@ -18,6 +18,8 @@ const parser = new XMLParser({
 });
 
 const str = (v: unknown) => (v === undefined || v === null ? "" : String(v).trim());
+/** "소극장 공유 (소극장 공유)"처럼 같은 이름이 반복되면 한 번만 */
+const cleanVenue = (v: string) => v.replace(/^(.+) \((\1)\)$/, "$1");
 const https = (url: string) => url.replace(/^http:\/\//, "https://");
 
 /** 한국 시간 기준 YYYYMMDD */
@@ -56,7 +58,7 @@ function toPerformance(db: Record<string, unknown>): Performance {
     title: str(db.prfnm),
     start: str(db.prfpdfrom),
     end: str(db.prfpdto),
-    venue: str(db.fcltynm),
+    venue: cleanVenue(str(db.fcltynm)),
     poster: https(str(db.poster)),
     area: str(db.area),
     genre: str(db.genrenm),
