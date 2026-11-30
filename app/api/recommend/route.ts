@@ -74,10 +74,10 @@ export async function POST(req: Request) {
     const prompt = `너는 20대 대학생의 문화생활 메이트야. 아래 사용자 조건과 공연 후보를 보고 추천해 줘.
 
 [사용자 조건]
-- 기분: ${body.mood || "상관없음"}
+- 기분: ${!body.mood || body.mood === "아무거나" ? "상관없음 (서로 다른 장르로 다양하게 골라 줘)" : body.mood}
 - 예산(1인): ${budget > 0 ? `${budget.toLocaleString()}원 이하` : "상관없음"}
 - 동행: ${body.companion || "상관없음"}
-- 언제: ${range.label}
+- 언제: ${range.label}${when === "month" ? " (기간이 길어서 곧 개막하는 공연도 포함돼. 공연 기간을 보고 언제 가면 좋을지도 reason에 짧게 넣어 줘)" : ""}
 
 [공연 후보 JSON]
 ${JSON.stringify(brief)}

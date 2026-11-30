@@ -49,6 +49,7 @@ export function rangeFor(when: string): { stdate: string; eddate: string; label:
     const start = dow === 0 ? t : sat;
     return { stdate: ymd(start), eddate: ymd(sun), label: "이번 주말" };
   }
+  if (when === "month") return { stdate: ymd(t), eddate: ymd(day(30)), label: "한 달 안" }; // KOPIS는 최대 31일
   return { stdate: ymd(t), eddate: ymd(day(7)), label: "일주일 안" };
 }
 

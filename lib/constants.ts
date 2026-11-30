@@ -31,7 +31,7 @@ export const REGIONS = [
   { code: "50", name: "제주" },
 ] as const;
 
-export const MOODS = ["신나고 싶어", "힐링이 필요해", "감동받고 싶어", "웃고 싶어", "새로운 경험", "생각에 잠기고 싶어"];
+export const MOODS = ["아무거나", "신나고 싶어", "힐링이 필요해", "감동받고 싶어", "웃고 싶어", "새로운 경험", "생각에 잠기고 싶어"];
 export const COMPANIONS = ["혼자", "친구", "연인", "가족"];
 export const BUDGETS = [
   { value: 20000, label: "2만 원 이하" },
@@ -44,6 +44,7 @@ export const WHENS = [
   { value: "today", label: "오늘" },
   { value: "weekend", label: "이번 주말" },
   { value: "week", label: "일주일 안" },
+  { value: "month", label: "한 달 안" },
 ] as const;
 
 export const FEATURES = [

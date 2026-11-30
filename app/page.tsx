@@ -8,6 +8,8 @@ import { supabase } from "@/lib/supabase";
 import type { Performance, Recommendation } from "@/lib/types";
 import { Poster, SampleNotice, Spinner } from "@/components/ui";
 
+const LAST_KEY = "cm_last_recommendation";
+
 const LOADING_STEPS = [
   "이번 주 공연 목록을 모으는 중이에요",
   "가격과 공연 시간을 확인하는 중이에요",
@@ -45,6 +47,18 @@ export default function Home() {
       return;
     }
     setPrefs(p);
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(LAST_KEY) || "null");
+      if (saved?.rec) {
+        setRec(saved.rec);
+        setMood(saved.mood);
+        setBudget(saved.budget);
+        setCompanion(saved.companion);
+        setWhen(saved.when);
+      }
+    } catch {
+      /* 복원 실패는 무시 */
+    }
     fetch(`/api/performances?when=month&state=01&region=${p.region}&rows=10`)
       .then((r) => r.json())
       .then((d) => setUpcoming(d.items ?? []))
@@ -71,6 +85,11 @@ export default function Home() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "추천에 실패했어요");
       setRec(data);
+      try {
+        sessionStorage.setItem(LAST_KEY, JSON.stringify({ rec: data, mood, budget, companion, when }));
+      } catch {
+        /* 저장 실패는 무시 */
+      }
       setTimeout(() => document.getElementById("result")?.scrollIntoView({ behavior: "smooth" }), 50);
     } catch (e) {
       setError(e instanceof Error ? e.message : "추천에 실패했어요");
@@ -150,6 +169,25 @@ export default function Home() {
               ))}
             </ol>
             <p className="mt-5 rounded-xl bg-brand-soft px-4 py-3 text-sm text-brand-dark">TIP · {rec.tip}</p>
+            <div className="mt-4 grid grid-cols-2 gap-2">
+              <a
+                className="btn-ghost text-sm"
+                href={`https://map.naver.com/p/search/${encodeURIComponent(`${rec.picks[0].performance.venue.split(" (")[0]} 맛집`)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                주변 맛집 보기 ↗
+              </a>
+              <a
+                className="btn-ghost text-sm"
+                href={`https://map.naver.com/p/search/${encodeURIComponent(`${rec.picks[0].performance.venue.split(" (")[0]} 카페`)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                주변 카페 보기 ↗
+              </a>
+            </div>
+            <p className="mt-2 text-xs text-sub">네이버 지도에서 실제 가게와 리뷰를 확인할 수 있어요.</p>
           </div>
           <button className="btn-ghost w-full" onClick={recommend}>
             다른 추천 받기
