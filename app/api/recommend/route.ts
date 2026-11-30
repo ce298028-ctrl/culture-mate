@@ -39,7 +39,7 @@ export async function POST(req: Request) {
 
     // 2) 상위 후보의 상세 정보(가격·러닝타임) 가져오기
     const details = (
-      await Promise.allSettled(pool.slice(0, 12).map((p) => getPerformance(p.id)))
+      await Promise.allSettled(pool.slice(0, 8).map((p) => getPerformance(p.id)))
     )
       .map((r) => (r.status === "fulfilled" ? r.value : null))
       .filter((d): d is PerformanceDetail => !!d);

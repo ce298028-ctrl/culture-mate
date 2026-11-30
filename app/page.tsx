@@ -8,6 +8,13 @@ import { supabase } from "@/lib/supabase";
 import type { Performance, Recommendation } from "@/lib/types";
 import { Poster, SampleNotice, Spinner } from "@/components/ui";
 
+const LOADING_STEPS = [
+  "이번 주 공연 목록을 모으는 중이에요",
+  "가격과 공연 시간을 확인하는 중이에요",
+  "AI가 기분에 맞는 공연을 고르는 중이에요",
+  "하루 코스를 짜는 중이에요. 거의 다 됐어요!",
+];
+
 type Deal = { id: number; perf_id: string | null; title: string; poster: string | null; venue: string | null; discount: string; link: string | null };
 
 export default function Home() {
@@ -23,6 +30,13 @@ export default function Home() {
   const [rec, setRec] = useState<Recommendation | null>(null);
   const [deals, setDeals] = useState<Deal[]>([]);
   const [upcoming, setUpcoming] = useState<Performance[]>([]);
+  const [step, setStep] = useState(0);
+
+  useEffect(() => {
+    if (!loading) return setStep(0);
+    const t = setInterval(() => setStep((s) => Math.min(s + 1, LOADING_STEPS.length - 1)), 2500);
+    return () => clearInterval(t);
+  }, [loading]);
 
   useEffect(() => {
     const p = loadPrefs();
@@ -102,7 +116,7 @@ export default function Home() {
         </div>
       </section>
 
-      {loading && <Spinner label="공연 정보를 모으고 하루 코스를 짜는 중이에요" />}
+      {loading && <Spinner label={LOADING_STEPS[step]} />}
 
       {rec && (
         <section id="result" className="mt-8 space-y-4 px-4">
