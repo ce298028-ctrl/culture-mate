@@ -7,8 +7,10 @@ import { loadPrefs, nicknameOf, useUser, type Prefs } from "@/lib/hooks";
 import { supabase } from "@/lib/supabase";
 import type { Performance, Recommendation } from "@/lib/types";
 import { Poster, SampleNotice, Spinner } from "@/components/ui";
+import CourseCard from "@/components/CourseCard";
 
 const LAST_KEY = "cm_last_recommendation";
+const SCROLL_KEY = "cm_home_scroll";
 
 const LOADING_STEPS = [
   "이번 주 공연 목록을 모으는 중이에요",
@@ -41,6 +43,25 @@ export default function Home() {
   }, [loading]);
 
   useEffect(() => {
+    let t: ReturnType<typeof setTimeout> | undefined;
+    const onScroll = () => {
+      clearTimeout(t);
+      t = setTimeout(() => {
+        try {
+          sessionStorage.setItem(SCROLL_KEY, String(window.scrollY));
+        } catch {
+          /* 무시 */
+        }
+      }, 150);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      clearTimeout(t);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, []);
+
+  useEffect(() => {
     const p = loadPrefs();
     if (!p.done) {
       router.replace("/onboarding");
@@ -55,6 +76,9 @@ export default function Home() {
         setBudget(saved.budget);
         setCompanion(saved.companion);
         setWhen(saved.when);
+        // 공연을 보고 돌아왔을 때 보던 위치(추천 결과)로 다시 스크롤
+        const y = Number(sessionStorage.getItem(SCROLL_KEY) || 0);
+        if (y > 0) setTimeout(() => window.scrollTo(0, y), 80);
       }
     } catch {
       /* 복원 실패는 무시 */
@@ -156,39 +180,7 @@ export default function Home() {
             </Link>
           ))}
 
-          <div className="card p-5">
-            <h2 className="section-title mb-4">하루 코스</h2>
-            <ol className="relative space-y-4 border-l-2 border-brand-soft pl-5">
-              {rec.course.map((c, i) => (
-                <li key={i} className="relative">
-                  <span className="absolute -left-[27px] top-1 h-3 w-3 rounded-full bg-brand" aria-hidden="true" />
-                  <p className="text-xs font-bold text-brand">{c.time}</p>
-                  <p className="font-bold">{c.title}</p>
-                  <p className="text-sm text-sub">{c.detail}</p>
-                </li>
-              ))}
-            </ol>
-            <p className="mt-5 rounded-xl bg-brand-soft px-4 py-3 text-sm text-brand-dark">TIP · {rec.tip}</p>
-            <div className="mt-4 grid grid-cols-2 gap-2">
-              <a
-                className="btn-ghost text-sm"
-                href={`https://map.naver.com/p/search/${encodeURIComponent(`${rec.picks[0].performance.venue.split(" (")[0]} 맛집`)}`}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                주변 맛집 보기 ↗
-              </a>
-              <a
-                className="btn-ghost text-sm"
-                href={`https://map.naver.com/p/search/${encodeURIComponent(`${rec.picks[0].performance.venue.split(" (")[0]} 카페`)}`}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                주변 카페 보기 ↗
-              </a>
-            </div>
-            <p className="mt-2 text-xs text-sub">네이버 지도에서 실제 가게와 리뷰를 확인할 수 있어요.</p>
-          </div>
+          <CourseCard course={rec.course} venue={rec.picks[0].performance.venue} tip={rec.tip} />
           <button className="btn-ghost w-full" onClick={recommend}>
             다른 추천 받기
           </button>

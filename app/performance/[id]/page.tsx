@@ -6,6 +6,7 @@ import { supabase } from "@/lib/supabase";
 import { useUser } from "@/lib/hooks";
 import type { Guide, PerformanceDetail } from "@/lib/types";
 import { Poster, SampleNotice, Spinner } from "@/components/ui";
+import CourseCard from "@/components/CourseCard";
 
 export default function PerformancePage() {
   const { id } = useParams<{ id: string }>();
@@ -20,6 +21,9 @@ export default function PerformancePage() {
   const [toast, setToast] = useState("");
   const [guide, setGuide] = useState<Guide | null>(null);
   const [guideLoading, setGuideLoading] = useState(false);
+  const [plan, setPlan] = useState<{ dateTip: string; course: { time: string; title: string; detail: string }[]; tip: string } | null>(null);
+  const [planLoading, setPlanLoading] = useState(false);
+  const [planError, setPlanError] = useState("");
 
   useEffect(() => {
     fetch(`/api/performances/${id}`)
@@ -90,6 +94,20 @@ export default function PerformancePage() {
     setGuideLoading(false);
   };
 
+  const loadPlan = async () => {
+    setPlanLoading(true);
+    setPlanError("");
+    try {
+      const res = await fetch("/api/course", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) });
+      const d = await res.json();
+      if (!res.ok) throw new Error(d.error);
+      setPlan(d);
+    } catch (e) {
+      setPlanError(e instanceof Error && e.message ? e.message : "코스를 만들지 못했어요");
+    }
+    setPlanLoading(false);
+  };
+
   if (error) return <p className="p-6 text-sm text-red-700">{error}</p>;
   if (!p) return <Spinner />;
 
@@ -143,6 +161,25 @@ export default function PerformancePage() {
             <GuideList title="준비물" items={guide.items} />
             <p className="rounded-xl bg-brand-soft px-4 py-3 text-brand-dark">{guide.tip}</p>
             <p className="text-xs text-sub">{guide.ai ? "AI가 만든 일반 안내예요. 공연장 공지를 꼭 함께 확인하세요." : "기본 안내예요."}</p>
+          </div>
+        )}
+      </section>
+
+      <section className="mx-4 mt-4">
+        {plan ? (
+          <CourseCard title="AI 하루 코스" course={plan.course} venue={p.venue} tip={plan.tip} dateTip={plan.dateTip} />
+        ) : (
+          <div className="card p-5">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="section-title">AI 하루 코스</h2>
+              <button className="btn-primary min-h-9 shrink-0 px-3 text-sm" onClick={loadPlan} disabled={planLoading}>
+                {planLoading ? "짜는 중…" : "코스 짜기"}
+              </button>
+            </div>
+            <p className="mt-2 text-sm text-sub">
+              {p.state === "공연예정" ? "개막 전 공연도 언제 가면 좋을지, 그날 코스까지 짜 드려요." : "이 공연을 보러 가는 날의 하루 코스를 짜 드려요."}
+            </p>
+            {planError && <p className="mt-2 text-sm text-red-700">{planError}</p>}
           </div>
         )}
       </section>
