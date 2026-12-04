@@ -1,4 +1,5 @@
 "use client";
+import { useEffect, useState } from "react";
 
 type Step = { time: string; title: string; detail: string };
 
@@ -15,14 +16,26 @@ export default function CourseCard({
   tip,
   dateTip,
   title = "하루 코스",
+  facilityId,
 }: {
   course: Step[];
   venue: string;
   tip?: string;
   dateTip?: string;
   title?: string;
+  facilityId?: string;
 }) {
   const place = placeName(venue);
+  const [area, setArea] = useState("");
+
+  // 공연장 이름으로 찾으면 가게가 1~2개만 나올 때가 있어서, 동네 이름으로 넓혀 찾는 버튼도 준비
+  useEffect(() => {
+    if (!facilityId) return;
+    fetch(`/api/place-area?id=${encodeURIComponent(facilityId)}`)
+      .then((r) => r.json())
+      .then((d) => setArea(d.area || ""))
+      .catch(() => {});
+  }, [facilityId]);
   return (
     <div className="card p-5">
       <h2 className="section-title mb-4">{title}</h2>
@@ -47,6 +60,19 @@ export default function CourseCard({
         </a>
       </div>
       <p className="mt-2 text-xs text-sub">네이버 지도에서 ‘{place}’ 주변 실제 가게와 리뷰를 볼 수 있어요.</p>
+      {area && (
+        <div className="mt-3 rounded-xl bg-paper px-4 py-3">
+          <p className="text-sm font-semibold">가게가 몇 개 안 나온다면? ‘{area}’ 동네로 넓혀 찾기</p>
+          <div className="mt-2 flex gap-2">
+            <a className="chip" href={mapUrl(`${area} 맛집`)} target="_blank" rel="noopener noreferrer">
+              {area} 맛집 ↗
+            </a>
+            <a className="chip" href={mapUrl(`${area} 카페`)} target="_blank" rel="noopener noreferrer">
+              {area} 카페 ↗
+            </a>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

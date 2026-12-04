@@ -180,7 +180,7 @@ export default function Home() {
             </Link>
           ))}
 
-          <CourseCard course={rec.course} venue={rec.picks[0].performance.venue} tip={rec.tip} />
+          <CourseCard course={rec.course} venue={rec.picks[0].performance.venue} facilityId={rec.picks[0].performance.facilityId} tip={rec.tip} />
           <button className="btn-ghost w-full" onClick={recommend}>
             다른 추천 받기
           </button>

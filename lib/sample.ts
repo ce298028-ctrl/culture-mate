@@ -11,6 +11,7 @@ const base = {
   images: [],
   links: [],
   sample: true,
+  facilityId: "",
 };
 
 export const SAMPLE_PERFORMANCES: PerformanceDetail[] = [

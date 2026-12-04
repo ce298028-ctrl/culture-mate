@@ -167,7 +167,7 @@ export default function PerformancePage() {
 
       <section className="mx-4 mt-4">
         {plan ? (
-          <CourseCard title="AI 하루 코스" course={plan.course} venue={p.venue} tip={plan.tip} dateTip={plan.dateTip} />
+          <CourseCard title="AI 하루 코스" course={plan.course} venue={p.venue} facilityId={p.facilityId} tip={plan.tip} dateTip={plan.dateTip} />
         ) : (
           <div className="card p-5">
             <div className="flex items-center justify-between gap-3">

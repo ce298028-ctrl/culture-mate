@@ -12,6 +12,7 @@ export type Performance = {
 };
 
 export type PerformanceDetail = Performance & {
+  facilityId: string; // KOPIS 공연시설 ID (mt10id)
   cast: string;
   runtime: string;
   age: string;

@@ -120,6 +120,7 @@ export async function getPerformance(id: string): Promise<PerformanceDetail | nu
   const relates = (db.relates as { relate?: Record<string, unknown>[] } | undefined)?.relate ?? [];
   return {
     ...toPerformance(db),
+    facilityId: str(db.mt10id),
     cast: str(db.prfcast),
     runtime: str(db.prfruntime),
     age: str(db.prfage),
@@ -138,4 +139,21 @@ export function minPrice(price: string): number | null {
   if (/무료/.test(price)) return 0;
   const nums = [...price.matchAll(/(\d{1,3}(?:,\d{3})+|\d{4,})\s*원/g)].map((m) => Number(m[1].replace(/,/g, "")));
   return nums.length ? Math.min(...nums) : null;
+}
+
+/** 공연장 주소에서 동네 이름 뽑기: "서울특별시 종로구 대학로 116 (동숭동)" → "종로구 동숭동" */
+export function areaFromAddress(adres: string): string {
+  const gu = adres.match(/([가-힣]+[구군])\s/)?.[1] ?? adres.match(/([가-힣]+시)\s/g)?.pop()?.trim() ?? "";
+  const dong = adres.match(/\(([^)]*)\)/)?.[1]?.split(/[,\s]+/).find((t) => /[가-힣]+(동|가|리|읍|면)$/.test(t) && !/[0-9]/.test(t));
+  if (dong) return `${gu} ${dong}`.trim();
+  const road = adres.match(/[구군]\s+([가-힣0-9]+(?:로|길))/)?.[1];
+  if (road) return `${gu} ${road}`.trim();
+  return gu;
+}
+
+/** 공연시설 상세에서 동네 이름. 못 찾으면 "" */
+export async function getFacilityArea(facilityId: string): Promise<string> {
+  if (!hasKopis() || !facilityId) return "";
+  const rows = await kopisGet(`prfplc/${encodeURIComponent(facilityId)}`, {});
+  return areaFromAddress(str(rows[0]?.adres));
 }
